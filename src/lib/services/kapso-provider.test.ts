@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+
+import { parseKapsoInboundMessages } from "./kapso-provider";
+
+describe("Kapso provider", () => {
+  it("parses text webhooks into inbound messages", () => {
+    const messages = parseKapsoInboundMessages({
+      organizationId: "org_demo",
+      payload: {
+        object: "whatsapp_business_account",
+        entry: [
+          {
+            changes: [
+              {
+                value: {
+                  metadata: { phone_number_id: "phone_123" },
+                  contacts: [
+                    {
+                      wa_id: "5491111111111",
+                      profile: { name: "Maria" }
+                    }
+                  ],
+                  messages: [
+                    {
+                      from: "5491111111111",
+                      id: "wamid_123",
+                      timestamp: "1780690200",
+                      type: "text",
+                      text: { body: "Terminamos la jornada en San Martin" }
+                    }
+                  ]
+                },
+                field: "messages"
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    expect(messages[0]).toMatchObject({
+      provider: "kapso",
+      providerMessageId: "wamid_123",
+      senderPhone: "5491111111111",
+      messageType: "text",
+      text: "Terminamos la jornada en San Martin"
+    });
+  });
+
+  it("keeps business scoped user ids when phone is absent", () => {
+    const messages = parseKapsoInboundMessages({
+      organizationId: "org_demo",
+      payload: {
+        entry: [
+          {
+            changes: [
+              {
+                value: {
+                  messages: [
+                    {
+                      id: "wamid_456",
+                      timestamp: "1780690200",
+                      type: "text",
+                      text: { body: "Parte sin telefono" },
+                      kapso: { phoneNumber: "business_scoped_user_456" }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    expect(messages[0]).toMatchObject({
+      senderPhone: null,
+      senderExternalId: "business_scoped_user_456"
+    });
+  });
+
+  it("parses audio media ids", () => {
+    const messages = parseKapsoInboundMessages({
+      organizationId: "org_demo",
+      payload: {
+        entry: [
+          {
+            changes: [
+              {
+                value: {
+                  messages: [
+                    {
+                      from: "5491111111111",
+                      id: "wamid_audio",
+                      timestamp: "1780690200",
+                      type: "audio",
+                      audio: { id: "media_123" }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    });
+
+    expect(messages[0]).toMatchObject({
+      messageType: "audio",
+      mediaId: "media_123"
+    });
+  });
+});

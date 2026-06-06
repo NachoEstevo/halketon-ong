@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+
+import { getAppEnv } from "@/lib/config/env";
+import {
+  parseKapsoInboundMessages,
+  verifyKapsoWebhookSignature
+} from "@/lib/services/kapso-provider";
+import { ingestMessage } from "@/lib/use-cases/ingest-message";
+
+export async function POST(request: Request) {
+  const rawBody = await request.text();
+  const signatureHeader =
+    request.headers.get("x-hub-signature-256") ?? undefined;
+
+  if (!verifyKapsoWebhookSignature(rawBody, signatureHeader)) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+  }
+
+  const env = getAppEnv();
+  const payload = JSON.parse(rawBody) as unknown;
+  const messages = parseKapsoInboundMessages({
+    organizationId: env.DEMO_ORGANIZATION_ID,
+    payload
+  });
+
+  const results = await Promise.all(messages.map((message) => ingestMessage(message)));
+
+  return NextResponse.json({
+    processed: results.length,
+    reportIds: results.map((result) => result.report.id)
+  });
+}

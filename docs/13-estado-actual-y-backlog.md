@@ -1,0 +1,80 @@
+# Estado actual y backlog
+
+## Estado actual
+
+El producto ya tiene una primera superficie real, sin almacenamiento mock:
+
+- Next.js App Router con TypeScript.
+- Neon Postgres como persistencia server-side.
+- Schema `paisanos` con organizaciones, contactos, mensajes crudos, partes, preguntas faltantes, tareas de seguimiento y auditoria.
+- Webhook Kapso para mensajes entrantes.
+- Descarga de media Kapso para audio.
+- Transcripcion OpenAI para audio.
+- Extraccion OpenAI con schema estructurado.
+- `RawMessage` y `ActivityReport` persistidos en Postgres.
+- Manejo de error de procesamiento: si transcripcion/extraccion falla, el raw message queda en `failed` con error.
+- Preguntas automaticas en `missing_field_questions` para campos requeridos faltantes.
+- Tareas automaticas en `follow_up_tasks` desde seguimientos, faltantes materiales y proxima accion.
+- Bandeja de partes.
+- Detalle de parte con fuente original, transcripcion y campos extraidos.
+- Detalle de parte con preguntas pendientes y tareas abiertas.
+- Edicion y aprobacion manual.
+- Acciones admin para pedir aclaracion, marcar duplicado, descartar y cerrar tareas.
+- Auditoria de cambios de partes.
+- Metricas basadas en registros validados y tareas abiertas persistidas.
+- Cierre mensual textual.
+- Exportacion CSV de validados e incompletos.
+- Intake tester interno que usa el mismo pipeline real.
+
+## Demo local vigente
+
+La demo local puede correr contra Neon real con:
+
+```env
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+DATABASE_URL=
+DEMO_ORGANIZATION_ID=org_demo
+```
+
+Para ingesta y extraccion real tambien hacen falta:
+
+```env
+OPENAI_API_KEY=
+OPENAI_TRANSCRIPTION_MODEL=gpt-4o-mini-transcribe
+OPENAI_EXTRACTION_MODEL=gpt-5-mini
+KAPSO_API_KEY=
+KAPSO_WEBHOOK_SECRET=
+KAPSO_PHONE_NUMBER_ID=
+```
+
+La pantalla de dashboard no debe requerir OpenAI ni Kapso para leer datos ya guardados.
+
+## Pendiente critico
+
+1. Completar credenciales reales de OpenAI y Kapso en entorno local/deploy.
+2. Crear proyecto Neon dedicado para Paisanos o promover el schema desde la rama demo a un entorno definitivo.
+3. Probar webhook Kapso end-to-end con un mensaje real de WhatsApp.
+4. Probar audio real end-to-end: Kapso media -> OpenAI transcription -> extraction -> dashboard.
+5. Agregar auth/roles para coordinadores antes de un piloto con datos reales sensibles.
+6. Definir retencion y borrado de audio/media original.
+7. Responder preguntas faltantes desde dashboard y aplicar esas respuestas al parte.
+8. Registrar `actor_user_id` real en auditoria cuando auth este disponible.
+
+## Siguiente bloque recomendado
+
+Prioridad 1: cerrar ingesta real.
+
+- Completar `OPENAI_API_KEY` y credenciales Kapso fuera del repo.
+- Enviar un mensaje real al webhook.
+- Guardar una corrida de prueba en Neon.
+- Verificar confirmacion de WhatsApp.
+- Documentar payload real recibido por Kapso, sin secretos ni datos personales.
+
+Prioridad 2: preparar piloto seguro.
+
+- Login minimo para coordinadores.
+- Roles simples por organizacion.
+- Audit actor real para aprobaciones y acciones admin.
+- Politica de datos sensibles.
+- Export para financiadores o direccion.
+- Checklist de onboarding para una ONG piloto.
