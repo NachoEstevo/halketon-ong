@@ -1,8 +1,8 @@
-# Paisanos Design System
+# Traza Design System
 
 ## Decision
 
-Paisanos will use one design system with two product layers:
+Traza will use one design system with two product layers:
 
 1. Marketing/editorial surfaces for public narrative, demo, and trust-building.
 2. Product/operator surfaces for dashboard, validation, metrics, exports, and AI-assisted review.
@@ -11,7 +11,7 @@ The approved visual direction is **Agentic Console**. The product itself should 
 
 ## Product Personality
 
-Paisanos should feel like serious operational infrastructure for small and mid-sized ONGs:
+Traza should feel like serious operational infrastructure for small and mid-sized ONGs:
 
 - Calm, precise, and trustworthy.
 - More product-led than institutional.
@@ -58,7 +58,7 @@ Cards are allowed for distinct repeated items and modal-like tools. Dense operat
 
 AI appears as an operator/copilot, not as magic. Use language like:
 
-- "Operador Paisanos"
+- "Operador Traza"
 - "Campo faltante"
 - "Listo para validar"
 - "Requiere revision"

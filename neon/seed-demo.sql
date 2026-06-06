@@ -1,7 +1,7 @@
 insert into paisanos.organizations (id, name, whatsapp_number, settings)
 values (
   'org_demo',
-  'Paisanos Demo',
+  'Traza Demo',
   null,
   '{"demo": true, "source": "internal_seed"}'::jsonb
 )

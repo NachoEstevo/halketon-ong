@@ -23,7 +23,7 @@ const navItems = [
 
 export function AppShell({
   children,
-  organizationName = "Paisanos Demo",
+  organizationName = "Traza Demo",
   environmentLabel = "Demo Neon"
 }: {
   children: ReactNode;
@@ -59,7 +59,7 @@ export function AppShell({
           <header className="sticky top-0 z-20 border-b border-border bg-background/90 px-4 py-3 backdrop-blur-xl lg:hidden">
             <div className="flex items-center justify-between gap-3">
               <Link href="/dashboard" className="text-lg font-semibold">
-                Paisanos
+                Traza
               </Link>
               <span className="rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
                 {environmentLabel}
@@ -91,7 +91,7 @@ function BrandBlock({
   return (
     <div>
       <Link href="/dashboard" className="text-2xl font-semibold">
-        Paisanos
+        Traza
       </Link>
       <div className="mt-4 rounded-2xl border border-border bg-background/75 p-3">
         <p className="text-sm font-medium">{organizationName}</p>

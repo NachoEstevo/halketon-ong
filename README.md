@@ -1,4 +1,4 @@
-# Paisanos - WhatsApp Impacto ONGs
+# Traza - WhatsApp Impacto ONGs
 
 Documentacion inicial para ordenar el producto: una herramienta para que ONGs registren actividades desde WhatsApp, transformen mensajes o audios en registros estructurados, validen la informacion en un dashboard y generen metricas/reportes simples.
 

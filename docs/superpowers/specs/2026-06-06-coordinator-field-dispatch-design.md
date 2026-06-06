@@ -2,7 +2,7 @@
 
 ## Decision
 
-Paisanos will add a coordinator dispatch workflow using **Option C: hybrid
+Traza will add a coordinator dispatch workflow using **Option C: hybrid
 check-in first**.
 
 V1 only sends free-form WhatsApp assignment details after the volunteer messages
@@ -21,7 +21,7 @@ Coordinator creates task -> volunteer checks in -> bot sends assignment ->
 volunteer reports completion -> coordinator reviews
 ```
 
-Paisanos must not invent task completion, volunteer presence, or impact metrics.
+Traza must not invent task completion, volunteer presence, or impact metrics.
 Metrics still update only after coordinator validation.
 
 ## Scope
@@ -59,7 +59,7 @@ Phase 2-ready:
   reviews reports, and closes work.
 - **Volunteer:** sends a greeting, arrival message, or location to the bot,
   receives the assignment, and later sends a text/audio/photo report.
-- **Operator Paisanos:** routes, validates, and summarizes. It does not act as
+- **Operator Traza:** routes, validates, and summarizes. It does not act as
   an autonomous dispatcher.
 
 ## WhatsApp Rules
@@ -68,7 +68,7 @@ V1 uses free-form WhatsApp messages only after an inbound volunteer message.
 
 - A task can be created any time.
 - A task can be assigned in the dashboard any time.
-- Paisanos sends the detailed assignment only after volunteer check-in.
+- Traza sends the detailed assignment only after volunteer check-in.
 - If no window is open, the assignment remains `awaiting_check_in`.
 - Phase 2 templates may open proactive notifications, but V1 must work without
   them.
@@ -291,7 +291,7 @@ Manual production smoke:
 - Coordinator can create a real field task assigned to a contact.
 - Task appears as awaiting check-in.
 - Volunteer inbound WhatsApp message opens the assignment flow.
-- Paisanos sends assignment only after that inbound message.
+- Traza sends assignment only after that inbound message.
 - Completion report links to the field task.
 - Existing free-form report intake still works.
 - Coordinator dashboard shows task lifecycle and linked reports.

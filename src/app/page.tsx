@@ -30,7 +30,7 @@ export default function Home() {
       <section className="mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-6 py-12">
         <div className="max-w-3xl">
           <p className="mb-4 text-sm font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            Paisanos
+            Traza
           </p>
           <h1 className="text-balance text-4xl font-semibold leading-tight sm:text-5xl">
             El voluntario habla. El sistema estructura. El coordinador valida.

@@ -1,11 +1,11 @@
-# Paisanos App Operativa Design
+# Traza App Operativa Design
 
 ## Decision
 
 This redesign focuses on the authenticated/operator product experience, not the
 public landing page.
 
-Paisanos should become an **operator console for ONGs**: a calm, precise system
+Traza should become an **operator console for ONGs**: a calm, precise system
 where coordinators review WhatsApp activity reports, resolve missing fields,
 close follow-up work, validate impact metrics, and produce monthly summaries.
 
@@ -23,7 +23,7 @@ The app must make the loop visible:
 WhatsApp message -> extraction -> missing fields -> tasks -> validation -> metrics -> report
 ```
 
-Every product surface should reinforce that Paisanos does not invent data and
+Every product surface should reinforce that Traza does not invent data and
 does not publish impact before human validation.
 
 ## Scope

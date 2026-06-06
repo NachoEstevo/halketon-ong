@@ -1,8 +1,8 @@
-# Paisanos App Operativa Implementation Plan
+# Traza App Operativa Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Redesign the Paisanos product routes into a professional ONG operations console backed only by real persisted data.
+**Goal:** Redesign the Traza product routes into a professional ONG operations console backed only by real persisted data.
 
 **Architecture:** Add a shared app shell, focused route components, and small repository/query additions for operational counts. Keep controllers thin: pages load data, services shape summaries, components render state, use-cases mutate data.
 
@@ -293,7 +293,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto grid min-h-screen w-full max-w-[1500px] grid-cols-1 lg:grid-cols-[248px_1fr]">
         <aside className="hidden border-r border-border bg-card/70 px-4 py-5 lg:block">
-          <Link href="/dashboard" className="text-xl font-semibold">Paisanos</Link>
+          <Link href="/dashboard" className="text-xl font-semibold">Traza</Link>
           <nav className="mt-8 grid gap-1">
             {navItems.map((item) => (
               <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
@@ -351,7 +351,7 @@ Commit:
 
 ```bash
 git add src/components/app src/app/globals.css src/components/ui/button.tsx src/components/ui/status-pill.tsx
-git commit -m "feat: add paisanos app shell"
+git commit -m "feat: add traza app shell"
 ```
 
 ---

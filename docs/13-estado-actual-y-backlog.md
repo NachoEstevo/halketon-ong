@@ -52,7 +52,7 @@ La pantalla de dashboard no debe requerir OpenAI ni Kapso para leer datos ya gua
 ## Pendiente critico
 
 1. Completar credenciales reales de OpenAI y Kapso en entorno local/deploy.
-2. Crear proyecto Neon dedicado para Paisanos o promover el schema desde la rama demo a un entorno definitivo.
+2. Crear proyecto Neon dedicado para Traza o promover el schema desde la rama demo a un entorno definitivo.
 3. Probar webhook Kapso end-to-end con un mensaje real de WhatsApp.
 4. Probar audio real end-to-end: Kapso media -> OpenAI transcription -> extraction -> dashboard.
 5. Agregar auth/roles para coordinadores antes de un piloto con datos reales sensibles.
