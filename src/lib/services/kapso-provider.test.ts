@@ -1,8 +1,36 @@
-import { describe, expect, it } from "vitest";
+import { createHmac } from "node:crypto";
+import { describe, expect, it, vi } from "vitest";
 
-import { parseKapsoInboundMessages } from "./kapso-provider";
+import {
+  parseKapsoInboundMessages,
+  verifyKapsoWebhookSignature
+} from "./kapso-provider";
 
 describe("Kapso provider", () => {
+  it("verifies Kapso webhook signatures", () => {
+    vi.stubEnv("KAPSO_WEBHOOK_SECRET", "webhook-secret");
+    const rawBody = JSON.stringify({ ok: true });
+    const signature = createHmac("sha256", "webhook-secret")
+      .update(rawBody)
+      .digest("hex");
+
+    expect(
+      verifyKapsoWebhookSignature(rawBody, {
+        kapsoSignatureHeader: signature
+      })
+    ).toBe(true);
+  });
+
+  it("keeps supporting Meta x-hub signatures", () => {
+    vi.stubEnv("KAPSO_WEBHOOK_SECRET", "webhook-secret");
+    const rawBody = JSON.stringify({ ok: true });
+    const signature =
+      "sha256=" +
+      createHmac("sha256", "webhook-secret").update(rawBody).digest("hex");
+
+    expect(verifyKapsoWebhookSignature(rawBody, signature)).toBe(true);
+  });
+
   it("parses text webhooks into inbound messages", () => {
     const messages = parseKapsoInboundMessages({
       organizationId: "org_demo",

@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 
 const eslintConfig = [
-  globalIgnores([".next/**", ".worktrees/**"]),
+  globalIgnores([".agents/**", ".next/**", ".worktrees/**", "skills-lock.json"]),
   ...nextVitals,
   ...nextTypescript
 ];

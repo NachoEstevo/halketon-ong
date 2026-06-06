@@ -9,10 +9,17 @@ import { ingestMessage } from "@/lib/use-cases/ingest-message";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
-  const signatureHeader =
+  const metaSignatureHeader =
     request.headers.get("x-hub-signature-256") ?? undefined;
+  const kapsoSignatureHeader =
+    request.headers.get("x-webhook-signature") ?? undefined;
 
-  if (!verifyKapsoWebhookSignature(rawBody, signatureHeader)) {
+  if (
+    !verifyKapsoWebhookSignature(rawBody, {
+      kapsoSignatureHeader,
+      metaSignatureHeader
+    })
+  ) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 

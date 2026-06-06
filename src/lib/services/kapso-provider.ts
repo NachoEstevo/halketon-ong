@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { WhatsAppClient } from "@kapso/whatsapp-cloud-api";
 import { normalizeWebhook, verifySignature } from "@kapso/whatsapp-cloud-api/server";
 
@@ -39,14 +40,31 @@ export function createKapsoClient() {
 
 export function verifyKapsoWebhookSignature(
   rawBody: string,
-  signatureHeader?: string
+  signatureHeaders?:
+    | string
+    | {
+        kapsoSignatureHeader?: string;
+        metaSignatureHeader?: string;
+      }
 ) {
   const env = getKapsoWebhookEnv();
+  const metaSignatureHeader =
+    typeof signatureHeaders === "string"
+      ? signatureHeaders
+      : signatureHeaders?.metaSignatureHeader;
+  const kapsoSignatureHeader =
+    typeof signatureHeaders === "string"
+      ? undefined
+      : signatureHeaders?.kapsoSignatureHeader;
+
+  if (verifyKapsoSignature(rawBody, kapsoSignatureHeader, env.KAPSO_WEBHOOK_SECRET)) {
+    return true;
+  }
 
   return verifySignature({
     appSecret: env.KAPSO_WEBHOOK_SECRET,
     rawBody,
-    signatureHeader
+    signatureHeader: metaSignatureHeader
   });
 }
 
@@ -167,6 +185,31 @@ function timestampToIso(timestamp: string | undefined) {
     : new Date(timestamp);
 
   return date.toISOString();
+}
+
+function verifyKapsoSignature(
+  rawBody: string,
+  signatureHeader: string | undefined,
+  webhookSecret: string
+) {
+  if (!signatureHeader) {
+    return false;
+  }
+
+  const receivedHex = signatureHeader.replace(/^sha256=/, "");
+  if (!/^[a-f0-9]+$/i.test(receivedHex)) {
+    return false;
+  }
+
+  const expectedHex = createHmac("sha256", webhookSecret)
+    .update(rawBody)
+    .digest("hex");
+  const received = Buffer.from(receivedHex, "hex");
+  const expected = Buffer.from(expectedHex, "hex");
+
+  return (
+    received.length === expected.length && timingSafeEqual(received, expected)
+  );
 }
 
 function extensionForMimeType(mimeType: string) {
