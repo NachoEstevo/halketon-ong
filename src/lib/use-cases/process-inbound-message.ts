@@ -217,8 +217,7 @@ async function handleCheckIn({
 function matchedStatusFor(
   assignments: FieldTaskListItem[]
 ): VolunteerCheckInMatchedStatus {
-  if (assignments.length === 1) return "matched";
-  if (assignments.length > 1) return "ambiguous";
+  if (assignments.length > 0) return "matched";
   return "no_pending_assignment";
 }
 

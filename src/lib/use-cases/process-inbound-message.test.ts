@@ -140,6 +140,55 @@ describe("processInboundMessage", () => {
     expect(calls).toEqual([]);
   });
 
+  it("uses the first pending assignment when a volunteer has multiple queued tasks", async () => {
+    const calls: string[] = [];
+
+    const result = await processInboundMessage(checkInMessage, {
+      contactsRepository: {
+        findActiveByPhone: async () => contact
+      },
+      reportsRepository: {
+        createRawMessage: async () => rawMessage,
+        updateRawMessageProcessing: async (_id, update) => {
+          calls.push(`raw:${update.processingStatus}`);
+          return rawMessage;
+        }
+      },
+      fieldTasksRepository: {
+        findPendingAssignmentsForContact: async () => [
+          fieldTaskItem,
+          otherFieldTaskItem
+        ],
+        findActiveAssignmentForContact: async () => null,
+        recordCheckIn: async (input) => {
+          calls.push(`check-in:${input.assignmentId}:${input.matchedStatus}`);
+          return checkIn;
+        },
+        markAssignmentSent: async (input) => {
+          calls.push(`sent:${input.assignmentId}`);
+          return fieldTaskItem.assignment;
+        },
+        linkReportToAssignment: async () => {
+          throw new Error("Should not link report on check-in.");
+        }
+      },
+      sendText: async ({ body }) => {
+        calls.push(`body:${body.includes("Entrega de alimentos")}`);
+      },
+      ingestMessage: async () => {
+        throw new Error("Should not extract check-in.");
+      }
+    });
+
+    expect(result.kind).toBe("field_check_in");
+    expect(calls).toEqual([
+      "check-in:assignment-1:matched",
+      "body:true",
+      "sent:assignment-1",
+      "raw:processed"
+    ]);
+  });
+
   it("links a completion report to the active assignment", async () => {
     const linked: string[] = [];
 
@@ -312,6 +361,20 @@ const activeFieldTaskItem: FieldTaskListItem = {
   ...fieldTaskItem,
   task: { ...fieldTaskItem.task, status: "assigned" },
   assignment: { ...fieldTaskItem.assignment, status: "assignment_sent" }
+};
+
+const otherFieldTaskItem: FieldTaskListItem = {
+  ...fieldTaskItem,
+  task: {
+    ...fieldTaskItem.task,
+    id: "task-2",
+    title: "Retiro de donaciones"
+  },
+  assignment: {
+    ...fieldTaskItem.assignment,
+    id: "assignment-2",
+    fieldTaskId: "task-2"
+  }
 };
 
 const checkIn = {
