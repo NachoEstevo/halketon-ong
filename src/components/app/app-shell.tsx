@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  ClipboardList,
   FileText,
   Home,
   Inbox,
@@ -16,6 +17,11 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/dashboard", label: "Resumen", icon: Home },
   { href: "/dashboard/reports", label: "Bandeja", icon: Inbox },
+  {
+    href: "/dashboard/field-tasks",
+    label: "Tareas de campo",
+    icon: ClipboardList
+  },
   { href: "/dashboard/metrics", label: "Metricas", icon: BarChart3 },
   { href: "/dashboard/monthly-summary", label: "Cierre", icon: FileText },
   { href: "/intake-tester", label: "Ingesta interna", icon: MessageCircle }
