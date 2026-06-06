@@ -87,7 +87,11 @@ export function createReportsRepository(
           raw_payload, received_at, processing_status
         ) values (
           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::timestamptz, $12
-        ) returning *`,
+        )
+        on conflict (provider, provider_message_id)
+        where provider_message_id is not null
+        do update set updated_at = now()
+        returning *`,
         [
           insert.organization_id,
           insert.provider,
@@ -259,6 +263,18 @@ export function createReportsRepository(
         report: mapActivityReportRow(reportRow),
         rawMessage: rawMessage ? mapRawMessageRow(rawMessage) : null
       };
+    },
+
+    async findActivityReportByRawMessage(rawMessageId: string) {
+      const rows = await client.query<ActivityReportRow>(
+        `select *
+          from ${schema}.activity_reports
+          where raw_message_id = $1::uuid
+          limit 1`,
+        [rawMessageId]
+      );
+
+      return rows[0] ? mapActivityReportRow(rows[0]) : null;
     },
 
     async computeMonthlyMetrics(

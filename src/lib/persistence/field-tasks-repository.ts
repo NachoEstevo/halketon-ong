@@ -196,6 +196,17 @@ export function createFieldTasksRepository(
         requireRow(rows, "mark assignment sent")
       );
       await this.updateTaskStatus(assignment.fieldTaskId, "assigned");
+      await writeAuditEvent(client, {
+        organizationId: assignment.organizationId,
+        action: "field_task.assignment_sent",
+        entityType: "field_task_assignment",
+        entityId: assignment.id,
+        afterData: {
+          status: assignment.status,
+          fieldTaskId: assignment.fieldTaskId,
+          lastWhatsappMessageId: assignment.lastWhatsappMessageId
+        }
+      });
       return assignment;
     },
 
@@ -241,6 +252,16 @@ export function createFieldTasksRepository(
       if (taskStatus) {
         await this.updateTaskStatus(assignment.fieldTaskId, taskStatus);
       }
+      await writeAuditEvent(client, {
+        organizationId: assignment.organizationId,
+        action: "field_task.assignment_status_update",
+        entityType: "field_task_assignment",
+        entityId: assignment.id,
+        afterData: {
+          status: assignment.status,
+          fieldTaskId: assignment.fieldTaskId
+        }
+      });
       return assignment;
     },
 
@@ -255,6 +276,31 @@ export function createFieldTasksRepository(
       return mapFieldTaskRow(requireRow(rows, "update field task status"));
     }
   };
+}
+
+async function writeAuditEvent(
+  client: DatabaseClient,
+  input: {
+    organizationId: string;
+    action: string;
+    entityType: string;
+    entityId: string;
+    afterData: Record<string, unknown>;
+  }
+) {
+  await client.query(
+    `insert into ${schema}.audit_events (
+      organization_id, actor_user_id, action, entity_type, entity_id,
+      after_data
+    ) values ($1, null, $2, $3, $4::uuid, $5::jsonb)`,
+    [
+      input.organizationId,
+      input.action,
+      input.entityType,
+      input.entityId,
+      JSON.stringify(input.afterData)
+    ]
+  );
 }
 
 function fieldTaskItemSelect(whereClause: string) {

@@ -27,6 +27,9 @@ interface IngestDependencies {
       rawMessageId: string;
       extraction: ExtractedActivityReport;
     }): Promise<ActivityReport>;
+    findActivityReportByRawMessage?: (
+      rawMessageId: string
+    ) => Promise<ActivityReport | null>;
     updateRawMessageProcessing?: (
       rawMessageId: string,
       update: {
@@ -49,6 +52,18 @@ export async function ingestMessage(
 ) {
   const repository = dependencies.repository ?? createReportsRepository();
   const rawMessage = await repository.createRawMessage(message);
+
+  if (rawMessage.processingStatus === "processed") {
+    const report = await repository.findActivityReportByRawMessage?.(rawMessage.id);
+    if (report) {
+      return {
+        rawMessage,
+        report,
+        operations: { idempotent: true },
+        confirmation: buildConfirmationMessage(report)
+      };
+    }
+  }
 
   let extraction: ExtractedActivityReport;
   let report: ActivityReport;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { DatabaseClient } from "@/lib/database/client";
 import { mapContactRow } from "@/lib/persistence/contacts-repository";
+import { createFieldTasksRepository } from "@/lib/persistence/field-tasks-repository";
 import {
   mapFieldTaskAssignmentRow,
   mapFieldTaskReportRow,
@@ -119,5 +121,57 @@ describe("field task persistence mappers", () => {
       activityReportId: "report-1",
       status: "needs_validation"
     });
+  });
+
+  it("writes audit events when assignment status changes", async () => {
+    const queries: string[] = [];
+    const client: DatabaseClient = {
+      async query<T extends Record<string, unknown>>(queryText: string) {
+        queries.push(queryText);
+        if (queryText.includes("field_task_assignments")) {
+          return [
+            {
+              id: "00000000-0000-0000-0000-000000000501",
+              organization_id: "org_demo",
+              field_task_id: "00000000-0000-0000-0000-000000000401",
+              contact_id: "00000000-0000-0000-0000-000000000302",
+              status: "closed",
+              assignment_message: "Tarea",
+              assigned_at: null,
+              delivered_at: null,
+              last_whatsapp_message_id: null,
+              created_at: new Date("2026-06-06T10:00:00Z"),
+              updated_at: new Date("2026-06-06T11:00:00Z")
+            }
+          ] as unknown as T[];
+        }
+        if (queryText.includes("field_tasks")) {
+          return [
+            {
+              id: "00000000-0000-0000-0000-000000000401",
+              organization_id: "org_demo",
+              title: "Entrega",
+              description: null,
+              location_label: "Villa Hidalgo",
+              scheduled_start_at: null,
+              scheduled_end_at: null,
+              status: "closed",
+              priority: "normal",
+              created_by: null,
+              created_at: new Date("2026-06-06T10:00:00Z"),
+              updated_at: new Date("2026-06-06T11:00:00Z")
+            }
+          ] as unknown as T[];
+        }
+        return [] as T[];
+      }
+    };
+
+    await createFieldTasksRepository(client).updateAssignmentStatus(
+      "00000000-0000-0000-0000-000000000501",
+      "closed"
+    );
+
+    expect(queries.some((query) => query.includes("audit_events"))).toBe(true);
   });
 });

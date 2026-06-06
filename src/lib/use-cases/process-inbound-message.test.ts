@@ -102,6 +102,44 @@ describe("processInboundMessage", () => {
     ]);
   });
 
+  it("does not resend assignments for duplicate check-in deliveries", async () => {
+    const calls: string[] = [];
+
+    const result = await processInboundMessage(checkInMessage, {
+      contactsRepository: {
+        findActiveByPhone: async () => contact
+      },
+      reportsRepository: {
+        createRawMessage: async () => processedRawMessage,
+        updateRawMessageProcessing: async () => {
+          throw new Error("Should not update duplicate raw message.");
+        }
+      },
+      fieldTasksRepository: {
+        findPendingAssignmentsForContact: async () => [fieldTaskItem],
+        findActiveAssignmentForContact: async () => null,
+        recordCheckIn: async () => {
+          throw new Error("Should not record duplicate check-in.");
+        },
+        markAssignmentSent: async () => {
+          throw new Error("Should not resend duplicate assignment.");
+        },
+        linkReportToAssignment: async () => {
+          throw new Error("Should not link report on check-in.");
+        }
+      },
+      sendText: async () => {
+        calls.push("sent");
+      },
+      ingestMessage: async () => {
+        throw new Error("Should not extract duplicate check-in.");
+      }
+    });
+
+    expect(result.kind).toBe("duplicate_message");
+    expect(calls).toEqual([]);
+  });
+
   it("links a completion report to the active assignment", async () => {
     const linked: string[] = [];
 
@@ -218,8 +256,13 @@ const rawMessage: RawMessage = {
   transcription: null,
   mediaUrl: null,
   receivedAt: "2026-06-06T13:00:00.000Z",
-  processingStatus: "processed",
+  processingStatus: "received",
   processingError: null
+};
+
+const processedRawMessage: RawMessage = {
+  ...rawMessage,
+  processingStatus: "processed"
 };
 
 const activityReport: ActivityReport = {

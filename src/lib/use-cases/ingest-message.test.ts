@@ -107,6 +107,39 @@ describe("ingestMessage", () => {
       "failed:OpenAI not configured"
     ]);
   });
+
+  it("returns existing reports for duplicate processed raw messages", async () => {
+    const calls: string[] = [];
+
+    const result = await ingestMessage(inboundMessage, {
+      repository: {
+        createRawMessage: async () => processedRawMessage,
+        createActivityReport: async () => {
+          calls.push("create-report");
+          return activityReport;
+        },
+        findActivityReportByRawMessage: async () => activityReport,
+        updateRawMessageProcessing: async () => {
+          calls.push("update-raw");
+          return processedRawMessage;
+        }
+      },
+      extractActivityReport: async () => {
+        calls.push("extract");
+        return sampleMessages[0].expectedExtraction;
+      },
+      sendConfirmation: async () => {
+        calls.push("send");
+      },
+      syncReportOperations: async () => {
+        calls.push("sync");
+      }
+    });
+
+    expect(result.report.id).toBe("report_1");
+    expect(result.operations).toEqual({ idempotent: true });
+    expect(calls).toEqual([]);
+  });
 });
 
 const rawMessage: RawMessage = {
@@ -122,8 +155,13 @@ const rawMessage: RawMessage = {
   transcription: null,
   mediaUrl: null,
   receivedAt: "2026-06-05T18:30:00.000Z",
-  processingStatus: "processed",
+  processingStatus: "received",
   processingError: null
+};
+
+const processedRawMessage: RawMessage = {
+  ...rawMessage,
+  processingStatus: "processed"
 };
 
 const activityReport: ActivityReport = {

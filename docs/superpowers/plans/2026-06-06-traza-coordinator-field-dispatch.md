@@ -20,13 +20,13 @@
 - Create: `src/lib/persistence/field-tasks-repository.ts`
 - Test: `src/lib/persistence/field-tasks-repository.test.ts`
 
-- [ ] Add `field_tasks`, `field_task_assignments`, `volunteer_check_ins`, and `field_task_reports` tables with indexes, constraints, and update triggers.
-- [ ] Add domain types for contacts, field tasks, assignments, check-ins, reports, and dashboard rows.
-- [ ] Implement a contacts repository for active volunteer lookup, lookup by phone, and create-on-task.
-- [ ] Implement a field-task repository with create/list/detail/match/check-in/link-report/status methods.
-- [ ] Add mapper tests for field-task rows and contact rows.
-- [ ] Run `npm test -- src/lib/persistence/field-tasks-repository.test.ts`.
-- [ ] Commit as `feat: add field task persistence`.
+- [x] Add `field_tasks`, `field_task_assignments`, `volunteer_check_ins`, and `field_task_reports` tables with indexes, constraints, and update triggers.
+- [x] Add domain types for contacts, field tasks, assignments, check-ins, reports, and dashboard rows.
+- [x] Implement a contacts repository for active volunteer lookup, lookup by phone, and create-on-task.
+- [x] Implement a field-task repository with create/list/detail/match/check-in/link-report/status methods.
+- [x] Add mapper tests for field-task rows and contact rows.
+- [x] Run `npm test -- src/lib/persistence/field-tasks-repository.test.ts`.
+- [x] Commit as `feat: add field task persistence`.
 
 ### Task 2: WhatsApp Field Workflow
 
@@ -37,13 +37,13 @@
 - Test: `src/lib/services/field-task-messages.test.ts`
 - Test: `src/lib/use-cases/process-inbound-message.test.ts`
 
-- [ ] Write failing tests for greeting/location check-in detection and assignment copy.
-- [ ] Implement `looksLikeCheckIn`, `buildAssignmentMessage`, and `buildNoAssignmentMessage`.
-- [ ] Write failing tests for assigned-volunteer check-in, unknown-volunteer check-in, completion report linking, and normal report fallback.
-- [ ] Implement `processInboundMessage` with dependencies for contacts, field tasks, report ingest, and WhatsApp send.
-- [ ] Update the Kapso webhook route to call `processInboundMessage`.
-- [ ] Run targeted tests for the new use case and message service.
-- [ ] Commit as `feat: route whatsapp messages through field dispatch`.
+- [x] Write failing tests for greeting/location check-in detection and assignment copy.
+- [x] Implement `looksLikeCheckIn`, `buildAssignmentMessage`, and `buildNoAssignmentMessage`.
+- [x] Write failing tests for assigned-volunteer check-in, unknown-volunteer check-in, completion report linking, and normal report fallback.
+- [x] Implement `processInboundMessage` with dependencies for contacts, field tasks, report ingest, and WhatsApp send.
+- [x] Update the Kapso webhook route to call `processInboundMessage`.
+- [x] Run targeted tests for the new use case and message service.
+- [x] Commit as `feat: route whatsapp messages through field dispatch`.
 
 ### Task 3: Coordinator Dashboard Routes
 
@@ -56,13 +56,13 @@
 - Create: `src/app/dashboard/field-tasks/new/page.tsx`
 - Create: `src/app/dashboard/field-tasks/[id]/page.tsx`
 
-- [ ] Add `Tareas de campo` to app navigation.
-- [ ] Build task board with real rows grouped by status.
-- [ ] Build task creation form with existing volunteer selector and quick new volunteer fields.
-- [ ] Build task detail cockpit with assignment, check-in timeline, linked report, and actions.
-- [ ] Add server actions for create, cancel, close, and retry assignment send.
-- [ ] Run `npm run typecheck`.
-- [ ] Commit as `feat: add coordinator field task dashboard`.
+- [x] Add `Tareas de campo` to app navigation.
+- [x] Build task board with real rows grouped by status.
+- [x] Build task creation form with existing volunteer selector and quick new volunteer fields.
+- [x] Build task detail cockpit with assignment, check-in timeline, linked report, and actions.
+- [x] Add server actions for create, cancel, close, and retry assignment send.
+- [x] Run `npm run typecheck`.
+- [x] Commit as `feat: add coordinator field task dashboard`.
 
 ### Task 4: Summary Integration And Verification
 
@@ -71,12 +71,15 @@
 - Modify: `src/components/dashboard/dashboard-summary.tsx`
 - Modify: `docs/13-estado-actual-y-backlog.md`
 
-- [ ] Add a compact field-work panel to the main dashboard using real field-task rows.
-- [ ] Update current-state docs to mention Traza field dispatch and the remaining template/auth gaps.
-- [ ] Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`.
-- [ ] Apply `neon/schema.sql` to the configured Neon database.
-- [ ] Verify via SQL that field tables exist and seeded/demo rows are queryable.
-- [ ] Start the local dev server and inspect `/dashboard`, `/dashboard/field-tasks`, `/dashboard/field-tasks/new`, and one field-task detail in the browser.
+- [x] Add a compact field-work panel to the main dashboard using real field-task rows.
+- [x] Update current-state docs to mention Traza field dispatch and the remaining template/auth gaps.
+- [x] Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`.
+- [x] Apply `neon/schema.sql` to the configured Neon database.
+- [x] Verify via SQL that field tables exist and seeded/demo rows are queryable.
+- [x] Start the local dev server and inspect `/dashboard`, `/dashboard/field-tasks`, `/dashboard/field-tasks/new`, and one field-task detail in the browser.
 - [ ] If production env is still configured, deploy to Vercel and validate the route renders.
-- [ ] Commit verification/doc fixes as needed.
+- [x] Commit verification/doc fixes as needed.
 
+Note: the Codex in-app browser blocked direct localhost navigation with
+`ERR_BLOCKED_BY_CLIENT`; route inspection was completed through SSR HTTP checks
+against the active local dev server plus a signed local webhook smoke test.

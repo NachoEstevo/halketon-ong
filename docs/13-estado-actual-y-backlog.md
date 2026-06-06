@@ -6,7 +6,7 @@ El producto ya tiene una primera superficie real, sin almacenamiento mock:
 
 - Next.js App Router con TypeScript.
 - Neon Postgres como persistencia server-side.
-- Schema `paisanos` con organizaciones, contactos, mensajes crudos, partes, preguntas faltantes, tareas de seguimiento y auditoria.
+- Schema `paisanos` con organizaciones, contactos, mensajes crudos, partes, preguntas faltantes, tareas de seguimiento, tareas de campo y auditoria.
 - Webhook Kapso para mensajes entrantes.
 - Descarga de media Kapso para audio.
 - Transcripcion OpenAI para audio.
@@ -20,8 +20,11 @@ El producto ya tiene una primera superficie real, sin almacenamiento mock:
 - Detalle de parte con preguntas pendientes y tareas abiertas.
 - Edicion y aprobacion manual.
 - Acciones admin para pedir aclaracion, marcar duplicado, descartar y cerrar tareas.
+- Flujo de coordinacion: crear tareas de campo, asignarlas a voluntarios y esperar check-in por WhatsApp antes de enviar instrucciones.
+- Link real entre check-in, tarea de campo, parte final y dashboard de coordinadores.
 - Auditoria de cambios de partes.
 - Metricas basadas en registros validados y tareas abiertas persistidas.
+- Panel de tareas de campo en el dashboard principal.
 - Cierre mensual textual.
 - Exportacion CSV de validados e incompletos.
 - Intake tester interno que usa el mismo pipeline real.
@@ -54,11 +57,13 @@ La pantalla de dashboard no debe requerir OpenAI ni Kapso para leer datos ya gua
 1. Completar credenciales reales de OpenAI y Kapso en entorno local/deploy.
 2. Crear proyecto Neon dedicado para Traza o promover el schema desde la rama demo a un entorno definitivo.
 3. Probar webhook Kapso end-to-end con un mensaje real de WhatsApp.
-4. Probar audio real end-to-end: Kapso media -> OpenAI transcription -> extraction -> dashboard.
-5. Agregar auth/roles para coordinadores antes de un piloto con datos reales sensibles.
-6. Definir retencion y borrado de audio/media original.
-7. Responder preguntas faltantes desde dashboard y aplicar esas respuestas al parte.
-8. Registrar `actor_user_id` real en auditoria cuando auth este disponible.
+4. Probar check-in real de voluntario: saludo por WhatsApp -> envio de tarea -> reporte final vinculado.
+5. Probar audio real end-to-end: Kapso media -> OpenAI transcription -> extraction -> dashboard.
+6. Agregar auth/roles para coordinadores antes de un piloto con datos reales sensibles.
+7. Definir retencion y borrado de audio/media original.
+8. Responder preguntas faltantes desde dashboard y aplicar esas respuestas al parte.
+9. Registrar `actor_user_id` real en auditoria cuando auth este disponible.
+10. Definir templates aprobados por WhatsApp para recontacto fuera de la ventana de 24 horas.
 
 ## Siguiente bloque recomendado
 
@@ -68,6 +73,7 @@ Prioridad 1: cerrar ingesta real.
 - Enviar un mensaje real al webhook.
 - Guardar una corrida de prueba en Neon.
 - Verificar confirmacion de WhatsApp.
+- Crear una tarea de campo para un voluntario real y validar el check-in.
 - Documentar payload real recibido por Kapso, sin secretos ni datos personales.
 
 Prioridad 2: preparar piloto seguro.

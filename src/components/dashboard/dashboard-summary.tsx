@@ -1,11 +1,19 @@
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Clock3, UsersRound } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock3,
+  MapPin,
+  UsersRound
+} from "lucide-react";
 import type { ReactNode } from "react";
 
+import { statusLabel } from "@/components/field-tasks/field-task-board";
 import { StatusPill } from "@/components/ui/status-pill";
 import { WorkQueuePanel } from "@/components/dashboard/work-queue-panel";
 import type {
   ActivityReport,
+  FieldTaskListItem,
   FollowUpTask,
   MissingFieldQuestion,
   RawMessage
@@ -19,13 +27,15 @@ export function DashboardSummary({
   reviewReports,
   openTasks,
   pendingQuestions,
-  processingFailures
+  processingFailures,
+  fieldTasks
 }: {
   summary: Summary;
   reviewReports: ActivityReport[];
   openTasks: FollowUpTask[];
   pendingQuestions: MissingFieldQuestion[];
   processingFailures: RawMessage[];
+  fieldTasks: FieldTaskListItem[];
 }) {
   return (
     <div className="grid gap-5">
@@ -117,7 +127,38 @@ export function DashboardSummary({
         </WorkQueuePanel>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-3">
+        <WorkQueuePanel
+          title="Tareas de campo"
+          description="Check-ins, asignaciones y reportes de voluntarios."
+          actionHref="/dashboard/field-tasks"
+          actionLabel="Abrir"
+          empty="No hay tareas de campo activas."
+        >
+          {fieldTasks.length > 0 ? (
+            <div className="grid gap-3">
+              {fieldTasks.map((item) => (
+                <Link
+                  key={item.task.id}
+                  href={`/dashboard/field-tasks/${item.task.id}`}
+                  className="group rounded-2xl border border-border bg-background/65 p-4 transition hover:border-primary/40"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-medium">{item.task.title}</p>
+                    <span className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">
+                      {statusLabel(item.task.status)}
+                    </span>
+                  </div>
+                  <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+                    <MapPin className="mt-0.5 h-4 w-4 flex-none" aria-hidden />
+                    <span>{fieldTaskContext(item)}</span>
+                  </p>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </WorkQueuePanel>
+
         <WorkQueuePanel
           title="Seguimientos abiertos"
           description="Tareas operativas detectadas desde los partes."
@@ -168,6 +209,22 @@ export function DashboardSummary({
       </div>
     </div>
   );
+}
+
+function fieldTaskContext(item: FieldTaskListItem) {
+  const volunteer = item.contact.name ?? item.contact.phone ?? "Sin voluntario";
+  const place = item.task.locationLabel ?? "Sin lugar";
+  const time = item.task.scheduledStartAt
+    ? formatDate(item.task.scheduledStartAt)
+    : "Sin horario";
+  return `${volunteer} · ${place} · ${time}`;
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("es-AR", {
+    dateStyle: "short",
+    timeStyle: "short"
+  }).format(new Date(value));
 }
 
 function MetricCard({

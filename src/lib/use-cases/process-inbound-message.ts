@@ -25,7 +25,8 @@ type ProcessInboundResult =
   | { kind: "field_check_in"; reportIds: string[]; assignmentId: string }
   | { kind: "unmatched_check_in"; reportIds: string[] }
   | { kind: "field_report"; reportIds: string[]; fieldTaskReport: FieldTaskReport }
-  | { kind: "activity_report"; reportIds: string[]; report: ActivityReport };
+  | { kind: "activity_report"; reportIds: string[]; report: ActivityReport }
+  | { kind: "duplicate_message"; reportIds: string[] };
 
 interface IngestResult {
   rawMessage: RawMessage;
@@ -161,6 +162,9 @@ async function handleCheckIn({
   sendText: NonNullable<ProcessInboundDependencies["sendText"]>;
 }) {
   const rawMessage = await reportsRepository.createRawMessage(message);
+  if (rawMessage.processingStatus !== "received") {
+    return { kind: "duplicate_message" as const, reportIds: [] };
+  }
   const pendingAssignments = contactId
     ? await fieldTasksRepository.findPendingAssignmentsForContact(
         message.organizationId,
