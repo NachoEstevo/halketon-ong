@@ -5,7 +5,7 @@ import {
   parseKapsoInboundMessages,
   verifyKapsoWebhookSignature
 } from "@/lib/services/kapso-provider";
-import { ingestMessage } from "@/lib/use-cases/ingest-message";
+import { processInboundMessage } from "@/lib/use-cases/process-inbound-message";
 
 export async function POST(request: Request) {
   const rawBody = await request.text();
@@ -30,10 +30,12 @@ export async function POST(request: Request) {
     payload
   });
 
-  const results = await Promise.all(messages.map((message) => ingestMessage(message)));
+  const results = await Promise.all(
+    messages.map((message) => processInboundMessage(message))
+  );
 
   return NextResponse.json({
     processed: results.length,
-    reportIds: results.map((result) => result.report.id)
+    reportIds: results.flatMap((result) => result.reportIds)
   });
 }
