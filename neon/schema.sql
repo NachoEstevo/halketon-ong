@@ -113,6 +113,60 @@ create table if not exists paisanos.follow_up_tasks (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists paisanos.field_tasks (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  title text not null,
+  description text,
+  location_label text,
+  scheduled_start_at timestamptz,
+  scheduled_end_at timestamptz,
+  status text not null default 'awaiting_check_in'
+    check (status in ('draft', 'ready', 'awaiting_check_in', 'checked_in', 'assigned', 'reporting', 'reported', 'needs_review', 'closed', 'cancelled')),
+  priority text not null default 'normal' check (priority in ('low', 'normal', 'high')),
+  created_by text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists paisanos.field_task_assignments (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  field_task_id uuid not null references paisanos.field_tasks(id) on delete cascade,
+  contact_id uuid not null references paisanos.contacts(id) on delete cascade,
+  status text not null default 'pending_check_in'
+    check (status in ('pending_check_in', 'checked_in', 'assignment_sent', 'in_progress', 'reported', 'needs_review', 'closed', 'cancelled')),
+  assignment_message text,
+  assigned_at timestamptz,
+  delivered_at timestamptz,
+  last_whatsapp_message_id text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists paisanos.volunteer_check_ins (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  contact_id uuid references paisanos.contacts(id) on delete set null,
+  field_task_assignment_id uuid references paisanos.field_task_assignments(id) on delete set null,
+  raw_message_id uuid references paisanos.raw_messages(id) on delete set null,
+  check_in_type text not null check (check_in_type in ('greeting', 'arrival', 'location', 'manual')),
+  matched_status text not null check (matched_status in ('matched', 'no_pending_assignment', 'ambiguous', 'late')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists paisanos.field_task_reports (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  field_task_assignment_id uuid not null references paisanos.field_task_assignments(id) on delete cascade,
+  raw_message_id uuid references paisanos.raw_messages(id) on delete set null,
+  activity_report_id uuid references paisanos.activity_reports(id) on delete set null,
+  status text not null default 'needs_validation'
+    check (status in ('received', 'extracted', 'needs_validation', 'validated', 'rejected')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 alter table if exists paisanos.follow_up_tasks
   add column if not exists source_key text;
 
@@ -146,6 +200,10 @@ create unique index if not exists missing_field_questions_report_field_idx
 create unique index if not exists follow_up_tasks_report_source_key_idx
   on paisanos.follow_up_tasks(activity_report_id, source_key);
 create index if not exists follow_up_tasks_org_status_idx on paisanos.follow_up_tasks(organization_id, status);
+create index if not exists field_tasks_org_status_idx on paisanos.field_tasks(organization_id, status, scheduled_start_at);
+create index if not exists field_task_assignments_contact_status_idx on paisanos.field_task_assignments(organization_id, contact_id, status);
+create index if not exists volunteer_check_ins_org_created_idx on paisanos.volunteer_check_ins(organization_id, created_at desc);
+create index if not exists field_task_reports_assignment_idx on paisanos.field_task_reports(field_task_assignment_id, created_at desc);
 create index if not exists audit_events_org_created_idx on paisanos.audit_events(organization_id, created_at desc);
 
 create or replace function paisanos.set_updated_at()
@@ -198,7 +256,10 @@ begin
     'raw_messages',
     'activity_reports',
     'missing_field_questions',
-    'follow_up_tasks'
+    'follow_up_tasks',
+    'field_tasks',
+    'field_task_assignments',
+    'field_task_reports'
   ]
   loop
     execute format('drop trigger if exists set_%I_updated_at on paisanos.%I', target_table, target_table);

@@ -23,10 +23,63 @@ export type MissingFieldQuestionStatus = "pending" | "answered" | "dismissed";
 
 export type FollowUpTaskStatus = "open" | "closed" | "cancelled";
 
+export type ContactStatus = "active" | "inactive";
+
+export type FieldTaskStatus =
+  | "draft"
+  | "ready"
+  | "awaiting_check_in"
+  | "checked_in"
+  | "assigned"
+  | "reporting"
+  | "reported"
+  | "needs_review"
+  | "closed"
+  | "cancelled";
+
+export type FieldTaskPriority = "low" | "normal" | "high";
+
+export type FieldTaskAssignmentStatus =
+  | "pending_check_in"
+  | "checked_in"
+  | "assignment_sent"
+  | "in_progress"
+  | "reported"
+  | "needs_review"
+  | "closed"
+  | "cancelled";
+
+export type VolunteerCheckInType = "greeting" | "arrival" | "location" | "manual";
+
+export type VolunteerCheckInMatchedStatus =
+  | "matched"
+  | "no_pending_assignment"
+  | "ambiguous"
+  | "late";
+
+export type FieldTaskReportStatus =
+  | "received"
+  | "extracted"
+  | "needs_validation"
+  | "validated"
+  | "rejected";
+
 export type ReportAdminAction =
   | "discard"
   | "mark_duplicate"
   | "request_clarification";
+
+export interface Contact {
+  id: string;
+  organizationId: string;
+  externalId: string | null;
+  name: string | null;
+  phone: string | null;
+  role: string;
+  status: ContactStatus;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface InboundMessage {
   provider: MessageProvider;
@@ -123,4 +176,63 @@ export interface FollowUpTask {
   ownerId: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface FieldTask {
+  id: string;
+  organizationId: string;
+  title: string;
+  description: string | null;
+  locationLabel: string | null;
+  scheduledStartAt: string | null;
+  scheduledEndAt: string | null;
+  status: FieldTaskStatus;
+  priority: FieldTaskPriority;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FieldTaskAssignment {
+  id: string;
+  organizationId: string;
+  fieldTaskId: string;
+  contactId: string;
+  status: FieldTaskAssignmentStatus;
+  assignmentMessage: string | null;
+  assignedAt: string | null;
+  deliveredAt: string | null;
+  lastWhatsappMessageId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VolunteerCheckIn {
+  id: string;
+  organizationId: string;
+  contactId: string | null;
+  fieldTaskAssignmentId: string | null;
+  rawMessageId: string | null;
+  checkInType: VolunteerCheckInType;
+  matchedStatus: VolunteerCheckInMatchedStatus;
+  createdAt: string;
+}
+
+export interface FieldTaskReport {
+  id: string;
+  organizationId: string;
+  fieldTaskAssignmentId: string;
+  rawMessageId: string | null;
+  activityReportId: string | null;
+  status: FieldTaskReportStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FieldTaskListItem {
+  task: FieldTask;
+  assignment: FieldTaskAssignment;
+  contact: Contact;
+  report: FieldTaskReport | null;
+  latestCheckIn: VolunteerCheckIn | null;
 }

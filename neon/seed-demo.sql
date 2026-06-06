@@ -10,6 +10,38 @@ set name = excluded.name,
     settings = excluded.settings,
     updated_at = now();
 
+insert into paisanos.contacts (
+  id,
+  organization_id,
+  name,
+  phone,
+  role,
+  status
+)
+values
+  (
+    '00000000-0000-0000-0000-000000000301',
+    'org_demo',
+    'Ana Voluntaria',
+    '541100000001',
+    'volunteer',
+    'active'
+  ),
+  (
+    '00000000-0000-0000-0000-000000000302',
+    'org_demo',
+    'Nacho Estevo',
+    '541136326812',
+    'volunteer',
+    'active'
+  )
+on conflict (id) do update
+set name = excluded.name,
+    phone = excluded.phone,
+    role = excluded.role,
+    status = excluded.status,
+    updated_at = now();
+
 with raw as (
   insert into paisanos.raw_messages (
     id,
@@ -223,4 +255,56 @@ on conflict (activity_report_id, source_key) do update
 set title = excluded.title,
     description = excluded.description,
     status = excluded.status,
+    updated_at = now();
+
+insert into paisanos.field_tasks (
+  id,
+  organization_id,
+  title,
+  description,
+  location_label,
+  scheduled_start_at,
+  status,
+  priority,
+  created_by
+)
+values (
+  '00000000-0000-0000-0000-000000000401',
+  'org_demo',
+  'Entrega de alimentos en Villa Hidalgo',
+  'Llevar bolsones y registrar personas, familias, faltantes y seguimientos.',
+  'Villa Hidalgo',
+  '2026-06-06T16:00:00Z',
+  'awaiting_check_in',
+  'normal',
+  'internal_seed'
+)
+on conflict (id) do update
+set title = excluded.title,
+    description = excluded.description,
+    location_label = excluded.location_label,
+    scheduled_start_at = excluded.scheduled_start_at,
+    status = excluded.status,
+    priority = excluded.priority,
+    updated_at = now();
+
+insert into paisanos.field_task_assignments (
+  id,
+  organization_id,
+  field_task_id,
+  contact_id,
+  status,
+  assignment_message
+)
+values (
+  '00000000-0000-0000-0000-000000000501',
+  'org_demo',
+  '00000000-0000-0000-0000-000000000401',
+  '00000000-0000-0000-0000-000000000302',
+  'pending_check_in',
+  'Entrega de alimentos en Villa Hidalgo. Registrar personas, familias, entregas, faltantes y seguimientos.'
+)
+on conflict (id) do update
+set status = excluded.status,
+    assignment_message = excluded.assignment_message,
     updated_at = now();
