@@ -21,6 +21,68 @@ create table if not exists paisanos.organization_members (
   unique (organization_id, user_id)
 );
 
+create table if not exists paisanos.organization_invites (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  email text not null,
+  role text not null check (role in ('owner', 'admin', 'coordinator', 'viewer')),
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'revoked', 'expired')),
+  invited_by text,
+  token_hash text,
+  expires_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, email)
+);
+
+create table if not exists paisanos.onboarding_sessions (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  status text not null default 'in_progress'
+    check (status in ('in_progress', 'blocked_support', 'ready_to_test', 'completed')),
+  current_step integer not null default 1 check (current_step between 1 and 7),
+  completed_steps integer[] not null default '{}',
+  first_report_id uuid references paisanos.activity_reports(id) on delete set null,
+  support_reason text,
+  support_owner text,
+  created_by_email text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id)
+);
+
+create table if not exists paisanos.whatsapp_connections (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  provider text not null default 'kapso' check (provider in ('kapso')),
+  status text not null default 'not_started'
+    check (status in ('not_started', 'setup_link_created', 'connected', 'webhook_pending', 'blocked_support', 'failed')),
+  setup_mode text not null check (setup_mode in ('existing_number', 'provision_new', 'support')),
+  kapso_customer_id text,
+  setup_link_id text,
+  setup_link_url text,
+  setup_link_expires_at timestamptz,
+  phone_number_id text,
+  display_phone_number text,
+  business_account_id text,
+  webhook_id text,
+  last_error_code text,
+  last_error_message text,
+  connected_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, provider)
+);
+
+create table if not exists paisanos.onboarding_events (
+  id uuid primary key default gen_random_uuid(),
+  organization_id text not null references paisanos.organizations(id) on delete cascade,
+  onboarding_session_id uuid references paisanos.onboarding_sessions(id) on delete cascade,
+  event_type text not null,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists paisanos.contacts (
   id uuid primary key default gen_random_uuid(),
   organization_id text not null references paisanos.organizations(id) on delete cascade,
@@ -204,6 +266,10 @@ create index if not exists field_tasks_org_status_idx on paisanos.field_tasks(or
 create index if not exists field_task_assignments_contact_status_idx on paisanos.field_task_assignments(organization_id, contact_id, status);
 create index if not exists volunteer_check_ins_org_created_idx on paisanos.volunteer_check_ins(organization_id, created_at desc);
 create index if not exists field_task_reports_assignment_idx on paisanos.field_task_reports(field_task_assignment_id, created_at desc);
+create index if not exists onboarding_sessions_status_idx on paisanos.onboarding_sessions(status);
+create index if not exists whatsapp_connections_status_idx on paisanos.whatsapp_connections(status);
+create index if not exists onboarding_events_org_created_idx on paisanos.onboarding_events(organization_id, created_at desc);
+create index if not exists organization_invites_org_status_idx on paisanos.organization_invites(organization_id, status);
 create index if not exists audit_events_org_created_idx on paisanos.audit_events(organization_id, created_at desc);
 
 create or replace function paisanos.set_updated_at()
@@ -252,6 +318,7 @@ declare
 begin
   foreach target_table in array array[
     'organizations',
+    'organization_invites',
     'contacts',
     'raw_messages',
     'activity_reports',
@@ -259,7 +326,9 @@ begin
     'follow_up_tasks',
     'field_tasks',
     'field_task_assignments',
-    'field_task_reports'
+    'field_task_reports',
+    'onboarding_sessions',
+    'whatsapp_connections'
   ]
   loop
     execute format('drop trigger if exists set_%I_updated_at on paisanos.%I', target_table, target_table);

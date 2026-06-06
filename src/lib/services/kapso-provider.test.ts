@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  phoneNumberIdFromKapsoPayload,
   parseKapsoInboundMessages,
   verifyKapsoWebhookSignature
 } from "./kapso-provider";
@@ -32,38 +33,39 @@ describe("Kapso provider", () => {
   });
 
   it("parses text webhooks into inbound messages", () => {
+    const payload = {
+      object: "whatsapp_business_account",
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                metadata: { phone_number_id: "phone_123" },
+                contacts: [
+                  {
+                    wa_id: "5491111111111",
+                    profile: { name: "Maria" }
+                  }
+                ],
+                messages: [
+                  {
+                    from: "5491111111111",
+                    id: "wamid_123",
+                    timestamp: "1780690200",
+                    type: "text",
+                    text: { body: "Terminamos la jornada en San Martin" }
+                  }
+                ]
+              },
+              field: "messages"
+            }
+          ]
+        }
+      ]
+    };
     const messages = parseKapsoInboundMessages({
       organizationId: "org_demo",
-      payload: {
-        object: "whatsapp_business_account",
-        entry: [
-          {
-            changes: [
-              {
-                value: {
-                  metadata: { phone_number_id: "phone_123" },
-                  contacts: [
-                    {
-                      wa_id: "5491111111111",
-                      profile: { name: "Maria" }
-                    }
-                  ],
-                  messages: [
-                    {
-                      from: "5491111111111",
-                      id: "wamid_123",
-                      timestamp: "1780690200",
-                      type: "text",
-                      text: { body: "Terminamos la jornada en San Martin" }
-                    }
-                  ]
-                },
-                field: "messages"
-              }
-            ]
-          }
-        ]
-      }
+      payload
     });
 
     expect(messages[0]).toMatchObject({
@@ -73,6 +75,7 @@ describe("Kapso provider", () => {
       messageType: "text",
       text: "Terminamos la jornada en San Martin"
     });
+    expect(phoneNumberIdFromKapsoPayload(payload)).toBe("phone_123");
   });
 
   it("keeps business scoped user ids when phone is absent", () => {

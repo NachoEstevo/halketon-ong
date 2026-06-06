@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { getAppEnv } from "@/lib/config/env";
+import { createOnboardingRepository } from "@/lib/persistence/onboarding-repository";
 import {
+  phoneNumberIdFromKapsoPayload,
   parseKapsoInboundMessages,
   verifyKapsoWebhookSignature
 } from "@/lib/services/kapso-provider";
@@ -23,10 +25,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const env = getAppEnv();
   const payload = JSON.parse(rawBody) as unknown;
+  const phoneNumberId = phoneNumberIdFromKapsoPayload(payload);
+  const organizationId = phoneNumberId
+    ? await createOnboardingRepository().findOrganizationByPhoneNumberId(
+        phoneNumberId
+      )
+    : getAppEnv().DEMO_ORGANIZATION_ID;
+
+  if (!organizationId) {
+    return NextResponse.json(
+      { processed: 0, error: "Unknown phone_number_id" },
+      { status: 202 }
+    );
+  }
+
   const messages = parseKapsoInboundMessages({
-    organizationId: env.DEMO_ORGANIZATION_ID,
+    organizationId,
     payload
   });
 

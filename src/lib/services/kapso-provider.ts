@@ -100,6 +100,37 @@ export function parseKapsoInboundMessages({
   });
 }
 
+export function phoneNumberIdFromKapsoPayload(payload: unknown) {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+
+  const direct = (payload as { phone_number_id?: unknown }).phone_number_id;
+  if (typeof direct === "string" && direct) {
+    return direct;
+  }
+
+  const entry = (payload as { entry?: unknown }).entry;
+  if (!Array.isArray(entry)) {
+    return null;
+  }
+
+  for (const item of entry) {
+    const changes = (item as { changes?: unknown }).changes;
+    if (!Array.isArray(changes)) continue;
+    for (const change of changes) {
+      const value = (change as { value?: unknown }).value;
+      const metadata = (value as { metadata?: { phone_number_id?: unknown } } | null)
+        ?.metadata;
+      if (typeof metadata?.phone_number_id === "string") {
+        return metadata.phone_number_id;
+      }
+    }
+  }
+
+  return null;
+}
+
 export async function sendKapsoText({
   to,
   body,

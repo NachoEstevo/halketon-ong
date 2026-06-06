@@ -39,6 +39,11 @@ export interface ReportDetail {
   rawMessage: ReturnType<typeof mapRawMessageRow> | null;
 }
 
+export interface RawMessageWithReport {
+  rawMessage: ReturnType<typeof mapRawMessageRow>;
+  report: ReturnType<typeof mapActivityReportRow> | null;
+}
+
 export type ReportStatusCounts = Record<ReportStatus, number>;
 
 type ActivityReportUpdate = Partial<ReturnType<typeof toActivityReportInsert>> & {
@@ -49,6 +54,10 @@ type ActivityReportUpdate = Partial<ReturnType<typeof toActivityReportInsert>> &
 
 type ReportDetailRow = ActivityReportRow & {
   raw_message: RawMessageRow | null;
+};
+
+type RawMessageWithReportRow = RawMessageRow & {
+  activity_report: ActivityReportRow | null;
 };
 
 type CountRow = { count: string | number };
@@ -275,6 +284,30 @@ export function createReportsRepository(
       );
 
       return rows[0] ? mapActivityReportRow(rows[0]) : null;
+    },
+
+    async findLatestRawMessageWithReport(
+      organizationId: string,
+      since?: string
+    ): Promise<RawMessageWithReport | null> {
+      const sinceFilter = since ? "and rm.received_at >= $2::timestamptz" : "";
+      const rows = await client.query<RawMessageWithReportRow>(
+        `select rm.*, to_jsonb(ar.*) as activity_report
+          from ${schema}.raw_messages rm
+          left join ${schema}.activity_reports ar on ar.raw_message_id = rm.id
+          where rm.organization_id = $1
+          ${sinceFilter}
+          order by rm.received_at desc
+          limit 1`,
+        since ? [organizationId, since] : [organizationId]
+      );
+      const row = rows[0];
+      if (!row) return null;
+      const { activity_report: reportRow, ...rawRow } = row;
+      return {
+        rawMessage: mapRawMessageRow(rawRow),
+        report: reportRow ? mapActivityReportRow(reportRow) : null
+      };
     },
 
     async computeMonthlyMetrics(

@@ -28,6 +28,11 @@ El producto ya tiene una primera superficie real, sin almacenamiento mock:
 - Cierre mensual textual.
 - Exportacion CSV de validados e incompletos.
 - Intake tester interno que usa el mismo pipeline real.
+- Wizard de onboarding en `/onboarding` con 7 pasos: organizacion, WhatsApp, coordinadores, programas/sedes, contactos, prueba real e invitaciones.
+- Persistencia de onboarding, invitaciones y conexiones WhatsApp en Neon.
+- Setup links de Kapso Platform para conectar WhatsApp sin pedir credenciales tecnicas a la ONG.
+- Webhooks de onboarding Kapso para marcar conexiones exitosas, fallidas o pendientes de soporte.
+- Gate de activacion: el onboarding se completa solo cuando un mensaje real de WhatsApp genera un `ActivityReport` visible en dashboard.
 
 ## Demo local vigente
 
@@ -51,19 +56,22 @@ KAPSO_PHONE_NUMBER_ID=
 ```
 
 La pantalla de dashboard no debe requerir OpenAI ni Kapso para leer datos ya guardados.
+El onboarding de WhatsApp por setup link usa `KAPSO_API_KEY` y `NEXT_PUBLIC_APP_URL`; no requiere un `KAPSO_PHONE_NUMBER_ID` fijo para organizaciones nuevas. `KAPSO_PHONE_NUMBER_ID` sigue siendo util como fallback/demo mientras no haya una conexion asociada a una organizacion.
 
 ## Pendiente critico
 
-1. Completar credenciales reales de OpenAI y Kapso en entorno local/deploy.
-2. Crear proyecto Neon dedicado para Traza o promover el schema desde la rama demo a un entorno definitivo.
-3. Probar webhook Kapso end-to-end con un mensaje real de WhatsApp.
-4. Probar check-in real de voluntario: saludo por WhatsApp -> envio de tarea -> reporte final vinculado.
-5. Probar audio real end-to-end: Kapso media -> OpenAI transcription -> extraction -> dashboard.
-6. Agregar auth/roles para coordinadores antes de un piloto con datos reales sensibles.
-7. Definir retencion y borrado de audio/media original.
-8. Responder preguntas faltantes desde dashboard y aplicar esas respuestas al parte.
-9. Registrar `actor_user_id` real en auditoria cuando auth este disponible.
-10. Definir templates aprobados por WhatsApp para recontacto fuera de la ventana de 24 horas.
+1. Aplicar `neon/schema.sql` en el proyecto Neon de Traza antes de usar `/onboarding` en deploy.
+2. Completar credenciales reales de OpenAI y Kapso Platform en entorno local/deploy.
+3. Configurar `NEXT_PUBLIC_APP_URL` publico para redirects de setup links Kapso.
+4. Probar setup link Kapso end-to-end con una organizacion nueva.
+5. Probar webhook Kapso con resolucion real por `phone_number_id`, sin depender de `DEMO_ORGANIZATION_ID`.
+6. Probar check-in real de voluntario: saludo por WhatsApp -> envio de tarea -> reporte final vinculado.
+7. Probar audio real end-to-end: Kapso media -> OpenAI transcription -> extraction -> dashboard.
+8. Agregar auth/roles para coordinadores antes de un piloto con datos reales sensibles.
+9. Definir retencion y borrado de audio/media original.
+10. Responder preguntas faltantes desde dashboard y aplicar esas respuestas al parte.
+11. Registrar `actor_user_id` real en auditoria cuando auth este disponible.
+12. Definir templates aprobados por WhatsApp para recontacto fuera de la ventana de 24 horas.
 
 ## Siguiente bloque recomendado
 
@@ -83,4 +91,4 @@ Prioridad 2: preparar piloto seguro.
 - Audit actor real para aprobaciones y acciones admin.
 - Politica de datos sensibles.
 - Export para financiadores o direccion.
-- Checklist de onboarding para una ONG piloto.
+- Ejecutar checklist de piloto del onboarding: datos minimos, setup link, mensaje real, primer parte, invitaciones y handoff de soporte.

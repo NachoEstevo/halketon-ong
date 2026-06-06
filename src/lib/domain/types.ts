@@ -64,6 +64,32 @@ export type FieldTaskReportStatus =
   | "validated"
   | "rejected";
 
+export type OnboardingStatus =
+  | "in_progress"
+  | "blocked_support"
+  | "ready_to_test"
+  | "completed";
+
+export type OnboardingStepStatus =
+  | "pending"
+  | "active"
+  | "completed"
+  | "blocked"
+  | "skipped";
+
+export type WhatsAppConnectionStatus =
+  | "not_started"
+  | "setup_link_created"
+  | "connected"
+  | "webhook_pending"
+  | "blocked_support"
+  | "failed";
+
+export type WhatsAppSetupMode =
+  | "existing_number"
+  | "provision_new"
+  | "support";
+
 export type ReportAdminAction =
   | "discard"
   | "mark_duplicate"
@@ -235,4 +261,37 @@ export interface FieldTaskListItem {
   contact: Contact;
   report: FieldTaskReport | null;
   latestCheckIn: VolunteerCheckIn | null;
+}
+
+export interface OnboardingSession {
+  id: string;
+  organizationId: string;
+  status: OnboardingStatus;
+  currentStep: number;
+  completedSteps: number[];
+  firstReportId: string | null;
+  supportReason: string | null;
+  supportOwner: string | null;
+  createdByEmail: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WhatsAppConnection {
+  id: string;
+  organizationId: string;
+  provider: "kapso";
+  status: WhatsAppConnectionStatus;
+  setupMode: WhatsAppSetupMode;
+  phoneNumberId: string | null;
+  displayPhoneNumber: string | null;
+  setupLinkUrl: string | null;
+  lastErrorCode: string | null;
+  lastErrorMessage: string | null;
+  connectedAt: string | null;
+}
+
+export interface OnboardingState {
+  session: OnboardingSession | null;
+  whatsappConnection: WhatsAppConnection | null;
 }

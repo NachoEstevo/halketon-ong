@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   getAppEnv,
   getDatabaseEnv,
+  getKapsoPlatformEnv,
   getKapsoWebhookEnv,
   getOpenAIEnv,
   getPublicEnv,
@@ -53,6 +54,13 @@ describe("environment validation", () => {
       getKapsoWebhookEnv({ KAPSO_WEBHOOK_SECRET: "webhook-secret" })
         .KAPSO_WEBHOOK_SECRET
     ).toBe("webhook-secret");
+  });
+
+  it("accepts Kapso Platform setup without a fixed phone number id", () => {
+    expect(
+      getKapsoPlatformEnv({ ...validEnv, KAPSO_PHONE_NUMBER_ID: "" })
+        .NEXT_PUBLIC_APP_URL
+    ).toBe("http://localhost:3000");
   });
 
   it("fails clearly when a required secret is missing", () => {

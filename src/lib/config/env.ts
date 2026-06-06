@@ -24,6 +24,10 @@ const kapsoWebhookEnvSchema = z.object({
   KAPSO_WEBHOOK_SECRET: z.string().min(1)
 });
 
+const kapsoPlatformEnvSchema = publicEnvSchema.extend({
+  KAPSO_API_KEY: z.string().min(1)
+});
+
 const appEnvSchema = publicEnvSchema.extend({
   DEMO_ORGANIZATION_ID: z.string().min(1)
 });
@@ -41,6 +45,7 @@ export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 export type OpenAIEnv = z.infer<typeof openAIEnvSchema>;
 export type KapsoEnv = z.infer<typeof kapsoEnvSchema>;
 export type KapsoWebhookEnv = z.infer<typeof kapsoWebhookEnvSchema>;
+export type KapsoPlatformEnv = z.infer<typeof kapsoPlatformEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 function formatEnvError(error: z.ZodError) {
@@ -85,6 +90,13 @@ export function getKapsoWebhookEnv(
 ): KapsoWebhookEnv {
   assertServerEnvironment();
   return parseEnv(kapsoWebhookEnvSchema, source, "Kapso webhook");
+}
+
+export function getKapsoPlatformEnv(
+  source: EnvSource = process.env
+): KapsoPlatformEnv {
+  assertServerEnvironment();
+  return parseEnv(kapsoPlatformEnvSchema, source, "Kapso Platform");
 }
 
 function parseEnv<T>(

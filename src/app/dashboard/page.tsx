@@ -1,9 +1,12 @@
 import { AppShell } from "@/components/app/app-shell";
 import { PageHeader } from "@/components/app/page-header";
 import { DashboardSummary } from "@/components/dashboard/dashboard-summary";
+import { OnboardingHandoffBanner } from "@/components/onboarding/onboarding-handoff-banner";
 import { ConfigError } from "@/components/ui/config-error";
 import { getAppEnv } from "@/lib/config/env";
+import type { OnboardingState } from "@/lib/domain/types";
 import { createFieldTasksRepository } from "@/lib/persistence/field-tasks-repository";
+import { createOnboardingRepository } from "@/lib/persistence/onboarding-repository";
 import { createReportOperationsRepository } from "@/lib/persistence/report-operations-repository";
 import { createReportsRepository } from "@/lib/persistence/reports-repository";
 import { buildDashboardSummary } from "@/lib/services/dashboard-summary";
@@ -28,6 +31,10 @@ export default async function DashboardPage() {
         title="Resumen operativo"
         description="Partes, faltantes y seguimientos reales de la organizacion."
       />
+      <OnboardingHandoffBanner
+        organizationId={result.organizationId}
+        state={result.onboardingState}
+      />
       <DashboardSummary {...result} />
     </AppShell>
   );
@@ -40,8 +47,10 @@ async function loadDashboard() {
     const operationsRepository = createReportOperationsRepository();
     const fieldTasksRepository = createFieldTasksRepository();
     const month = new Date().toISOString().slice(0, 7);
+    const organizationId = env.DEMO_ORGANIZATION_ID;
 
     const [
+      onboardingState,
       reportStatusCounts,
       openTasks,
       pendingQuestions,
@@ -52,32 +61,24 @@ async function loadDashboard() {
       processingFailures,
       fieldTasks
     ] = await Promise.all([
-      reportsRepository.countReportsByStatus(env.DEMO_ORGANIZATION_ID),
-      operationsRepository.countOpenFollowUpTasks(env.DEMO_ORGANIZATION_ID),
-      operationsRepository.countPendingMissingFieldQuestions(
-        env.DEMO_ORGANIZATION_ID
-      ),
-      reportsRepository.computeMonthlyMetrics(env.DEMO_ORGANIZATION_ID, month),
+      loadOnboardingState(organizationId),
+      reportsRepository.countReportsByStatus(organizationId),
+      operationsRepository.countOpenFollowUpTasks(organizationId),
+      operationsRepository.countPendingMissingFieldQuestions(organizationId),
+      reportsRepository.computeMonthlyMetrics(organizationId, month),
       reportsRepository.listActivityReports({
-        organizationId: env.DEMO_ORGANIZATION_ID,
+        organizationId,
         limit: 6
       }),
-      operationsRepository.listOpenFollowUpTasksForOrganization(
-        env.DEMO_ORGANIZATION_ID,
-        6
-      ),
-      operationsRepository.listPendingQuestionsForOrganization(
-        env.DEMO_ORGANIZATION_ID,
-        6
-      ),
-      reportsRepository.listRecentProcessingFailures(
-        env.DEMO_ORGANIZATION_ID,
-        5
-      ),
-      fieldTasksRepository.listFieldTaskItems(env.DEMO_ORGANIZATION_ID, 5)
+      operationsRepository.listOpenFollowUpTasksForOrganization(organizationId, 6),
+      operationsRepository.listPendingQuestionsForOrganization(organizationId, 6),
+      reportsRepository.listRecentProcessingFailures(organizationId, 5),
+      fieldTasksRepository.listFieldTaskItems(organizationId, 5)
     ]);
 
     return {
+      organizationId,
+      onboardingState,
       summary: buildDashboardSummary({
         reportStatusCounts,
         openTasks,
@@ -97,5 +98,17 @@ async function loadDashboard() {
     };
   } catch (error) {
     return { error };
+  }
+}
+
+async function loadOnboardingState(
+  organizationId: string
+): Promise<OnboardingState | null> {
+  try {
+    return await createOnboardingRepository().getOnboardingState(
+      organizationId
+    );
+  } catch {
+    return null;
   }
 }
